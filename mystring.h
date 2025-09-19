@@ -30,3 +30,7 @@ void removeChar(char str[], char c);
 void wtrim(wchar_t str[]);
 
 void wremoveChar(wchar_t str[], wchar_t c);
+
+size_t countSymbol(wchar_t* str, wchar_t symbol);
+
+size_t replaceSymbol(wchar_t* str, wchar_t from, wchar_t to);

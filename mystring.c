@@ -194,3 +194,16 @@ wchar_t* getlineWchar(FILE* file) {
     
 }
 
+size_t countSymbol(wchar_t* str, wchar_t symbol) {
+    size_t count = 0;
+    
+    for(size_t i = 0; str[i] != '\0'; i++) if(str[i] == symbol) count ++;
+    return count;
+}
+
+size_t replaceSymbol(wchar_t* str, wchar_t from, wchar_t to){
+    size_t count = 0;
+    
+    for(size_t i = 0; str[i] != '\0'; i++) if(str[i] == from) {str[i] = to; count++;}
+    return count;
+}

@@ -7,7 +7,7 @@
 #include <sys/stat.h>
 #include "mystring.h"
 
-// #define LINENUMBERS
+#define LINENUMBERS
 
 enum sortMode {
     FRONT = 0,
@@ -19,7 +19,8 @@ void printText(wchar_t** lines, size_t sz);
 void freeText(wchar_t** lines, size_t sz);
 void trimText(wchar_t** lines, size_t sz);
 size_t rmEmpty(wchar_t** lines, size_t sz);
-wchar_t* readBuffer(FILE* f);
+size_t readBuffer(FILE* f, wchar_t** buffer);
+wchar_t** linesFromBuffer(wchar_t* buffer, size_t sz, size_t* nlines);
 
 const wchar_t* gl_punct_signs = L"!,.?;:[{]}()\"'~`»«—… ";
 
@@ -50,10 +51,10 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    size_t sz = 0;
-    readBuffer(f);
-    return 0;
-    wchar_t** lines = readText(f, &sz);
+    wchar_t* buffer = NULL;
+    size_t sz = readBuffer(f, &buffer);
+    
+    wchar_t** lines = linesFromBuffer(buffer, sz, &sz);
     // wprintf(L"READ DONE lines=%p -> %ls\n", lines, lines[0]);
     // printText(lines, sz);
 
@@ -62,11 +63,33 @@ int main(int argc, char* argv[]) {
     
     qsort(lines, sz, sizeof(wchar_t*), sortfuncs[sn]);
     
-    // printText(lines, sz);
+    printText(lines, sz);
 
-    freeText(lines, sz); 
+    // freeText(lines, sz); 
+    free(buffer); free(lines);
+}
 
-    fclose(f);
+
+
+wchar_t** linesFromBuffer(wchar_t* buffer, size_t sz, size_t* nlines_p) {
+    assert(buffer);
+    size_t lines_count = replaceSymbol(buffer, '\n', '\0');
+
+    wprintf(L"Counting %d lines in text\n", lines_count);
+    wchar_t* end = buffer + sz;
+
+    wchar_t** lines = (wchar_t**) calloc(lines_count, sizeof(wchar_t*));
+
+    size_t nlines = 0;
+    for(; buffer < end; buffer = wcschr(buffer, '\0')+1) {
+        // wprintf(L"BUFFER=%p\n", buffer);
+        lines[nlines] = buffer;
+        nlines++;
+    }
+
+    *nlines_p = nlines;
+
+    return lines;
 }
 
 int iswpunct(wchar_t symbol) {
@@ -149,27 +172,28 @@ size_t getFileSize(FILE* f) {
     return (size_t) buf.st_size;
 }
 
-wchar_t* readBuffer(FILE* f) {
+size_t readBuffer(FILE* f, wchar_t** buffer) {
     size_t file_sz = getFileSize(f);
 
     // wprintf(L"Reading file size: %d KB\n", file_sz >> 10);
 
-    wchar_t* buffer = (wchar_t*) calloc(file_sz + 1, sizeof(wchar_t));
+    *buffer = (wchar_t*) calloc(file_sz + 1, sizeof(wchar_t));
     char* tmp = (char *) calloc(file_sz, sizeof(char));
 
     // wprintf(L"Allocated %d bytes\n", (file_sz + 1) << 2);
 
     size_t bytes_read = fread(tmp, 1, file_sz, f);
 
+    if(!bytes_read) return 0;
     // wprintf(L"Read %d bytes\n", bytes_read);
     fclose(f);
     
-    size_t wchars_read = mbstowcs(buffer, tmp, (file_sz + 1) << 2);
+    size_t wchars_read = mbstowcs(*buffer, tmp, (file_sz + 1) << 2);
     free(tmp);
 
     // wprintf(L"READED BUFFER: [%ls]\n", buffer);
 
-    return buffer;
+    return wchars_read;
 }
 
 void printText(wchar_t** lines, size_t sz) {
@@ -201,7 +225,7 @@ size_t rmEmpty(wchar_t** lines, size_t sz) {
 
     for(; from<sz; from++) {
         if(wcslen(lines[from]) > 0) lines[to++] = lines[from];
-        else free(lines[from]);
+        // else free(lines[from]);
     }
 
     return to;
