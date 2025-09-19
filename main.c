@@ -7,7 +7,7 @@
 #include <sys/stat.h>
 #include "mystring.h"
 
-#define LINENUMBERS
+// #define LINENUMBERS
 
 enum sortMode {
     FRONT = 0,
