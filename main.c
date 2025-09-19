@@ -5,6 +5,7 @@
 #include <wchar.h>
 #include <assert.h>
 #include <sys/stat.h>
+#include <time.h>
 #include "mystring.h"
 
 // #define LINENUMBERS
@@ -28,6 +29,7 @@ void bubble_sort(void*, size_t, size_t, __compar_fn_t);
 
 const wchar_t* gl_punct_signs = L"!,.?;:[{]}()\"'~`»«—…";
 
+
 int iswpunct(wchar_t symbol);
 int byEnd(const void* va, const void* vb);
 int byFront(const void* va, const void* vb);
@@ -38,7 +40,7 @@ int (*sortfuncs[])(const void*, const void*) = {
 
 int main(int argc, char* argv[]) {
     setlocale(LC_ALL, "");
-
+    
     if(argc < 2) {printf("Specify input text file as parameter\n"); return 0;}
     FILE* f = fopen(    argv[1], "r");
     if(f==NULL) {printf("No such file or directory: %s\n", argv[1]);return 0;}
@@ -64,10 +66,18 @@ int main(int argc, char* argv[]) {
 
     trimText(lines, sz);
     sz = rmEmpty(lines, sz);
-    
+
+    clock_t start_time = clock();
     qsort(lines, sz, sizeof(wchar_t*), sortfuncs[sn]);
+    clock_t end_time = clock();
+
+    double millis = ((double) (end_time - start_time) * 1000) / CLOCKS_PER_SEC;
+
+    
     
     printText(lines, sz);
+
+    wprintf(L"\n\n\nСортировка заняла %lg мс\n", millis);
 
     // freeText(lines, sz); 
     free(buffer); free(lines);
