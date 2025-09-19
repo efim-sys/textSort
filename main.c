@@ -26,7 +26,7 @@ void swap(void* va, void* vb, size_t sz);
 
 void bubble_sort(void*, size_t, size_t, __compar_fn_t);
 
-const wchar_t* gl_punct_signs = L"!,.?;:[{]}()\"'~`»«—… ";
+const wchar_t* gl_punct_signs = L"!,.?;:[{]}()\"'~`»«—…";
 
 int iswpunct(wchar_t symbol);
 int byEnd(const void* va, const void* vb);
