@@ -15,24 +15,22 @@ enum sortMode {
     END = 1
 };
 
-wchar_t** readText(FILE* f, size_t *sz);
-void printText(wchar_t** lines, size_t sz);
-void freeText(wchar_t** lines, size_t sz);
-void trimText(wchar_t** lines, size_t sz);
-size_t rmEmpty(wchar_t** lines, size_t sz);
-size_t readBuffer(FILE* f, wchar_t** buffer);
-wchar_t** linesFromBuffer(wchar_t* buffer, size_t sz, size_t* nlines);
-size_t getFileSize(FILE* f);
-void swap(void* va, void* vb, size_t sz);
-
-void bubble_sort(void*, size_t, size_t, __compar_fn_t);
+wchar_t**   readText(FILE* f, size_t *sz);
+void        printText(wchar_t** lines, size_t sz);
+void        freeText(wchar_t** lines, size_t sz);
+void        trimText(wchar_t** lines, size_t sz);
+size_t      rmEmpty(wchar_t** lines, size_t sz);
+size_t      readBuffer(FILE* f, wchar_t** buffer);
+wchar_t**   linesFromBuffer(wchar_t* buffer, size_t sz, size_t* nlines);
+size_t      getFileSize(FILE* f);
+void        swap(void* va, void* vb, size_t sz);
+void        bubble_sort(void*, size_t, size_t, __compar_fn_t);
 
 const wchar_t* gl_punct_signs = L"!,.?;:[{]}()\"'~`»«—…";
 
-
-int iswpunct(wchar_t symbol);
-int byEnd(const void* va, const void* vb);
-int byFront(const void* va, const void* vb);
+int         iswpunct(wchar_t symbol);
+int         byEnd(const void* va, const void* vb);
+int         byFront(const void* va, const void* vb);
 
 int (*sortfuncs[])(const void*, const void*) = {
     byFront, byEnd
@@ -62,7 +60,6 @@ int main(int argc, char* argv[]) {
     
     wchar_t** lines = linesFromBuffer(buffer, sz, &sz);
     // wprintf(L"READ DONE lines=%p -> %ls\n", lines, lines[0]);
-    // printText(lines, sz);
 
     trimText(lines, sz);
     sz = rmEmpty(lines, sz);
@@ -82,8 +79,6 @@ int main(int argc, char* argv[]) {
     // freeText(lines, sz); 
     free(buffer); free(lines);
 }
-
-
 
 wchar_t** linesFromBuffer(wchar_t* buffer, size_t sz, size_t* nlines_p) {
     assert(buffer);
