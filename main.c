@@ -65,7 +65,7 @@ int main(int argc, char* argv[]) {
     sz = rmEmpty(lines, sz);
 
     clock_t start_time = clock();
-    qsort(lines, sz, sizeof(wchar_t*), sortfuncs[sn]);
+    bubble_sort(lines, sz, sizeof(wchar_t*), sortfuncs[sn]);
     clock_t end_time = clock();
 
     double millis = ((double) (end_time - start_time) * 1000) / CLOCKS_PER_SEC;
@@ -252,9 +252,8 @@ void swap(void* va, void* vb, size_t sz) {
 }
 
 void bubble_sort(void* arr, size_t nmemb, size_t size, __compar_fn_t compar) {
-    for(size_t i = 0; i < nmemb; i++) {
-        for(size_t j = 0; j < nmemb-1; j++) {
-            
+    for(size_t i = 0; i < nmemb-1; i++) {
+        for(size_t j = 0; j < nmemb-i-1; j++) {
             if(compar((char*)arr+size*j, (char*)arr+size*(j+1)) == 1) {
                 swap((char*)arr+size*j, (char*)arr+size*(j+1), size);
             } 
