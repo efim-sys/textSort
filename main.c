@@ -21,6 +21,10 @@ void trimText(wchar_t** lines, size_t sz);
 size_t rmEmpty(wchar_t** lines, size_t sz);
 size_t readBuffer(FILE* f, wchar_t** buffer);
 wchar_t** linesFromBuffer(wchar_t* buffer, size_t sz, size_t* nlines);
+size_t getFileSize(FILE* f);
+void swap(void* va, void* vb, size_t sz);
+
+void bubble_sort(void*, size_t, size_t, __compar_fn_t);
 
 const wchar_t* gl_punct_signs = L"!,.?;:[{]}()\"'~`»«—… ";
 
@@ -229,4 +233,26 @@ size_t rmEmpty(wchar_t** lines, size_t sz) {
     }
 
     return to;
+}
+
+void swap(void* va, void* vb, size_t sz) {
+    char* a = (char*) va; 
+    char* b = (char*) vb;
+
+    for(size_t i = 0; i < sz; i++) {
+        char tmp = a[i];
+        a[i] = b[i];
+        b[i] = tmp;
+    }
+}
+
+void bubble_sort(void* arr, size_t nmemb, size_t size, __compar_fn_t compar) {
+    for(size_t i = 0; i < nmemb; i++) {
+        for(size_t j = 0; j < nmemb-1; j++) {
+            
+            if(compar((char*)arr+size*j, (char*)arr+size*(j+1)) == 1) {
+                swap((char*)arr+size*j, (char*)arr+size*(j+1), size);
+            } 
+        }
+    }
 }
